@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { success, z } from "zod"
 import { execute, fetchAll, fetchFirst } from "./database";
-import { DictionaryType, EmployeeType } from "./types";
+import { ConditionType, DictionaryType, EmployeeType, FieldType, QueryType } from "./types";
 
 const employeeSchema = z.object({
     surname: z.string()
@@ -18,9 +18,7 @@ const employeeSchema = z.object({
     birthdate: z.string()
         .min(1, "Укажите дату рождения"),
 
-    gender: z.enum(["Male", "Female"], {
-        message: "Выберите пол",
-    }),
+    gender_id: z.string().min(1, "Выберите пол"),
 
     email: z.email("Некорректный email"),
 
@@ -38,7 +36,7 @@ export type FormState = {
         name?: string[];
         middlename?: string[];
         birthdate?: string[];
-        gender?: string[];
+        gender_id?: string[];
         email?: string[];
         phone?: string[];
         department_id?: string[];
@@ -103,7 +101,7 @@ export async function updateEmployee(initialState: FormState, formData: FormData
         name: formData.get('name'),
         middlename: formData.get('middlename'),
         birthdate: formData.get('birthdate'),
-        gender: formData.get('gender'),
+        gender_id: formData.get('gender_id'),
         email: formData.get('email'),
         phone: formData.get('phone'),
         address: formData.get('address'),
@@ -130,7 +128,7 @@ export async function updateEmployee(initialState: FormState, formData: FormData
             name, 
             middlename, 
             birthdate, 
-            gender, 
+            gender_id, 
             email, 
             phone, 
             address, 
@@ -145,7 +143,7 @@ export async function updateEmployee(initialState: FormState, formData: FormData
             rawData.name,
             rawData.middlename,
             rawData.birthdate,
-            rawData.gender,
+            rawData.gender_id,
             rawData.email,
             rawData.phone,
             rawData.address,
@@ -160,7 +158,7 @@ export async function updateEmployee(initialState: FormState, formData: FormData
             name = ?,
             middlename = ?,
             birthdate = ?,
-            gender = ?,
+            gender_id = ?,
             email = ?,
             phone = ?,
             address = ?,
@@ -174,7 +172,7 @@ export async function updateEmployee(initialState: FormState, formData: FormData
             rawData.name,
             rawData.middlename,
             rawData.birthdate,
-            rawData.gender,
+            rawData.gender_id,
             rawData.email,
             rawData.phone,
             rawData.address,
@@ -212,6 +210,7 @@ export async function getEmployees(params: SearchParamsType) {
           managements.name AS management_name, 
           positions.name AS position_name
         FROM employees
+        LEFT JOIN genders ON employees.gender_id = genders.id
         LEFT JOIN departments ON employees.department_id = departments.id
         LEFT JOIN managements ON employees.management_id = managements.id
         LEFT JOIN positions ON employees.position_id = positions.id
@@ -338,6 +337,92 @@ export async function deleteDictionary(tablename: string, id: number) {
 
         revalidatePath(`/dictionaries?dict=${tablename}`)
 
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
+
+export async function getEmployeesByQuery(sql: string) {
+    try {
+        const data = await fetchAll<EmployeeType>(sql, [])
+        return {
+            employees: data
+        }
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
+
+export async function createQuery(name: string, conditions: ConditionType[], sortFields: FieldType[], tableFields: FieldType[]) {
+    let sql = `
+            INSERT INTO queries(name, conditions, sort_fields, table_fields) VALUES( ?, ?, ?, ? )
+        `
+    let params = [
+        name,
+        JSON.stringify(conditions),
+        JSON.stringify(sortFields),
+        JSON.stringify(tableFields)
+    ]
+
+    try {
+        execute(sql, params)
+        revalidatePath("/queries")
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
+
+export async function getQuery(id: number) {
+    let sql = "SELECT * FROM queries WHERE id = ? "
+    let params = [id]
+    try {
+        const data = await fetchFirst<QueryType>(sql, params)
+        return {
+            query: data
+        }
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
+
+export async function deleteQuery(id: number) {
+    let sql = "DELETE FROM queries WHERE id = ?"
+
+    try {
+        await execute(sql, [id]);
+        revalidatePath("/queries")
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
+
+export async function getQueries() {
+    let sql = "SELECT * FROM queries"
+    try {
+        const data = await fetchAll<QueryType>(sql, [])
+        return {
+            queries: data
+        }
     } catch (error) {
         return {
             error: error instanceof Error

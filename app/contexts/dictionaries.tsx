@@ -1,14 +1,8 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
-import { DictionaryType } from '@/app/lib/types'
+import { Dictionaries } from '@/app/lib/types'
 import { getDictionary } from '@/app/lib/actions'
-
-type Dictionaries = {
-    departments: DictionaryType[]
-    managements: DictionaryType[]
-    positions: DictionaryType[]
-}
 
 type DictionaryContextType = {
     data: Dictionaries | null
@@ -30,14 +24,16 @@ export function DictionaryProvider({
     useEffect(() => {
         async function load() {
             try {
-                const [departmentsRes, managementsRes, positionsRes] =
+                const [gendersRes, departmentsRes, managementsRes, positionsRes] =
                     await Promise.all([
+                        getDictionary('genders'),
                         getDictionary('departments'),
                         getDictionary('managements'),
                         getDictionary('positions'),
                     ])
 
                 if (
+                    gendersRes.error ||
                     departmentsRes.error ||
                     managementsRes.error ||
                     positionsRes.error
@@ -46,6 +42,7 @@ export function DictionaryProvider({
                 }
 
                 setData({
+                    genders: gendersRes.dictionary || [],
                     departments: departmentsRes.dictionary || [],
                     managements: managementsRes.dictionary || [],
                     positions: positionsRes.dictionary || []
