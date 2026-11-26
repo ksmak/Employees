@@ -1,14 +1,18 @@
 'use client'
 
 import Link from "next/link"
+import Button from "@/app/ui/button"
 
 export default function EmployeesPanel() {
     return (
-        <div className="flex flex-row items-center justify-end px-2 py-1">
-            <Link
+        <div className="flex flex-row justify-end items-center px-2 py-1">
+            <Button
+                as="a"
                 href="/employees/create"
-                className="px-2 py-1 bg-gray-200 border border-gray-300 rounded-xs text-xs hover:cursorpointer hover:bg-gray-300"
-            >Добавить нового сотрудника</Link>
+                primary
+            >
+                Добавить нового сотрудника
+            </Button>
         </div>
     )
 }

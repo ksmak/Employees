@@ -24,6 +24,7 @@ export type EmployeeType = {
   management_id: number;
   position_id: number;
   salary: number;
+  gender_name: string;
   department_name: string;
   management_name: string;
   position_name: string;
@@ -91,11 +92,11 @@ export type QueryStateType =
   | "table";
 
 export type QueryType = {
-  id: number,
+  id?: number,
   name: string,
-  conditions: string,
-  sortFields: string,
-  tableFields: string,
+  conditions: ConditionType[],
+  sortFields: FieldType[],
+  tableFields: FieldType[],
   created_at?: string;
-  changed_at?: string;
+  updated_at?: string;
 }

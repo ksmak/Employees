@@ -1,15 +1,8 @@
-import QueriesPanel from "@/app/ui/queries_panel/queries_panel"
-import { fields } from "@/app/lib/config"
-import { getQueries } from "../lib/actions"
+import QueriesMain from "@/app/ui/queries_panel/queries_main"
 
-export default async function QueriesPage() {
-
-    const result = await getQueries()
+export default function QueriesPage() {
 
     return (
-        <QueriesPanel
-            fields={fields}
-            queries={result.queries || []}
-        />
+        <QueriesMain />
     )
 }

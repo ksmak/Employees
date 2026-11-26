@@ -51,22 +51,19 @@ export const fetchFirst = <T>(
     });
 };
 
-// Выполнение INSERT, UPDATE, DELETE
-export const execute = (
+// Выполнение INSERT, UPDATE, DELETE с RETURNING
+export const execute = <T = any>(
     sql: string,
     params: any[] = []
-): Promise<{ lastID: number; changes: number }> => {
+): Promise<T | undefined> => {
     return new Promise((resolve, reject) => {
-        db.run(sql, params, function (err) {
+        db.get(sql, params, (err, row) => {
             if (err) {
                 reject(err);
                 return;
             }
 
-            resolve({
-                lastID: this.lastID,
-                changes: this.changes,
-            });
+            resolve(row as T | undefined);
         });
     });
 };

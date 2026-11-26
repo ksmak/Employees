@@ -1,28 +1,26 @@
 import { create } from "zustand"
-import { ConditionType, EmployeeType, FieldType } from "./types"
+import { ConditionType, EmployeeType, QueryType } from "./types"
 
 interface EmployeesStoreType {
+    isFill: boolean,
     employees: EmployeeType[],
     current: number,
     lastLink: string,
-    conditions: ConditionType[],
-    condition: { data: ConditionType, index: number }
-    sortFields: FieldType[],
-    tableFields: FieldType[],
+    condition: { data: ConditionType, index: number },
+    query: QueryType,
+    updateIsFill: (newFill: boolean) => void,
     updateEmployees: (newEmployees: EmployeeType[]) => void,
     updateCurrent: (newCurrent: number) => void,
     updateLastLink: (newLink: string) => void,
-    updateConditions: (newConditions: ConditionType[]) => void,
     updateCondition: (condition: { data: ConditionType, index: number }) => void,
-    updateSortFields: (newFields: FieldType[]) => void,
-    updateTableFields: (newFields: FieldType[]) => void,
+    updateQuery: (newQuery: QueryType) => void
 }
 
 export const useEmployeesStore = create<EmployeesStoreType>((set) => ({
+    isFill: false,
     employees: [],
     current: 0,
     lastLink: '/employees',
-    conditions: [],
     condition: {
         data: {
             left_br: false,
@@ -35,13 +33,16 @@ export const useEmployeesStore = create<EmployeesStoreType>((set) => ({
         },
         index: -1,
     },
-    sortFields: [],
-    tableFields: [],
+    query: {
+        name: '',
+        conditions: [],
+        sortFields: [],
+        tableFields: [],
+    },
+    updateIsFill: (newFill: boolean) => set({ isFill: newFill }),
     updateEmployees: (newEmployees: EmployeeType[]) => set({ employees: newEmployees }),
     updateCurrent: (newCurrent: number) => set({ current: newCurrent }),
     updateLastLink: (newLink: string) => set({ lastLink: newLink }),
-    updateConditions: (newConditions: ConditionType[]) => set({ conditions: newConditions }),
     updateCondition: (newCondition: { data: ConditionType, index: number }) => set({ condition: newCondition }),
-    updateSortFields: (newFields: FieldType[]) => set({ sortFields: newFields }),
-    updateTableFields: (newFields: FieldType[]) => set({ tableFields: newFields }),
+    updateQuery: (newQuery: QueryType) => set({ query: newQuery })
 }))

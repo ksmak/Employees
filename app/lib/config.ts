@@ -1,4 +1,39 @@
-import { ConditionType, Dictionaries, DictionaryType, FieldType } from "@/app/lib/types"
+import { ColumnType, ConditionType, Dictionaries, EmployeeType, FieldType, QueryType } from "@/app/lib/types"
+import ExcelJS from 'exceljs'
+import { getEmployee } from "./actions"
+
+export const columns: ColumnType[] = [
+    {
+        title: 'Фамилия',
+        weight: '16%',
+        field: 'employees.surname',
+    },
+    {
+        title: 'Имя',
+        weight: '16%',
+        field: 'employees.name',
+    },
+    {
+        title: 'Отчество',
+        weight: '16%',
+        field: 'employees.middlename',
+    },
+    {
+        title: 'Управление',
+        weight: '18%',
+        field: 'management_name',
+    },
+    {
+        title: 'Подразделение',
+        weight: '18%',
+        field: 'department_name',
+    },
+    {
+        title: 'Должность',
+        weight: '16%',
+        field: 'position_name',
+    },
+]
 
 export const fields: FieldType[] = [
     {
@@ -33,7 +68,7 @@ export const fields: FieldType[] = [
     },
     {
         title: "Пол",
-        name: "employees.gender",
+        name: "employees.gender_id",
         fieldType: "dict",
         dictionary: "genders"
     },
@@ -127,7 +162,7 @@ export const fields: FieldType[] = [
 
 export function getDictionary(dict: string, dictionaries: Dictionaries) {
     switch (dict) {
-        case "gender":
+        case "genders":
             return dictionaries?.genders || []
         case "managements":
             return dictionaries?.managements || []
@@ -348,4 +383,105 @@ export function generateSQL(conditions: ConditionType[]) {
     const sql = select + from + where
 
     return sql
+}
+
+export async function fillEmployees(employeesWithoutData: EmployeeType[]) {
+    let employees: EmployeeType[] = []
+
+    for (let e of employeesWithoutData) {
+        let result = await getEmployee(e.id)
+        if (result.employee) {
+            employees.push(result.employee as EmployeeType)
+        }
+    }
+
+    return employees
+}
+
+export function sortData<EmployeeType>(
+    data: EmployeeType[],
+    fields: FieldType[],
+): EmployeeType[] {
+    if (!fields.length) return data
+
+    return [...data].sort((a, b) => {
+        for (const { name, fieldType } of fields) {
+            let fieldName = name.split(".")[1]
+            const valueA = (a as unknown as Record<string, unknown>)[fieldName]
+            const valueB = (b as unknown as Record<string, unknown>)[fieldName]
+
+            if (valueA == null && valueB == null) continue
+            if (valueA == null) return 1
+            if (valueB == null) return -1
+
+            let result = 0
+
+
+            if (fieldType === "text") {
+                result = (valueA as string).localeCompare((valueB as string), 'ru')
+            } else if (fieldType === "number") {
+                result = (valueA as number) - (valueB as number)
+            } else if (fieldType === "dict") {
+                let dictField = fieldName.substring(0, fieldName.length - 3) + "_name"
+                const valueA = (a as unknown as Record<string, unknown>)[dictField]
+                const valueB = (b as unknown as Record<string, unknown>)[dictField]
+                result = (valueA as string).localeCompare((valueB as string), 'ru')
+            } else if (fieldType === "date" || fieldType === "datetime") {
+                const valA = new Date(valueA as string).getTime()
+                const valB = new Date(valueB as string).getTime()
+                result = valA - valB
+            } else {
+                result = (valueA as string).localeCompare((valueB as string), 'ru')
+            }
+
+            if (result !== 0) return result
+        }
+
+        return 0
+    })
+}
+
+export async function exportTable(employees: EmployeeType[], query: QueryType): Promise<void> {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Отчёт');
+
+    let columns: ExcelJS.CellValue[] = []
+
+    //headers
+    query.tableFields.forEach((field) => {
+        columns.push(field.title)
+    })
+    sheet.addRow(columns)
+
+    //export data
+    for (let employee of employees) {
+        columns = []
+        for (let field of query.tableFields) {
+            let fieldName = field.name.split(".")[1]
+            let value = employee
+                ? employee[fieldName as keyof typeof employee]
+                : ''
+
+            if (field.fieldType === "dict") {
+                let dictField = fieldName.substring(0, fieldName.length - 3) + "_name"
+                value = employee
+                    ? employee[dictField as keyof typeof employee]
+                    : ''
+            }
+            columns.push(value)
+        }
+        sheet.addRow(columns)
+    }
+
+    const buffer: ExcelJS.Buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `report.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
 }

@@ -15,10 +15,8 @@ export default function FieldsPanel({
 }: FieldsPanelProps) {
 
     const updateCondition = useEmployeesStore((state) => state.updateCondition)
-    const sortFields = useEmployeesStore((state) => state.sortFields)
-    const tableFields = useEmployeesStore((state) => state.tableFields)
-    const updateSortFields = useEmployeesStore((state) => state.updateSortFields)
-    const updateTableFields = useEmployeesStore((state) => state.updateTableFields)
+    const query = useEmployeesStore((state) => state.query)
+    const updateQuery = useEmployeesStore((state) => state.updateQuery)
 
 
     const showCondition = (field: FieldType, index: number) => {
@@ -38,7 +36,7 @@ export default function FieldsPanel({
     }
 
     return (
-        <div className="bg-white text-xs p-1 rounded-sm overflow-y-auto">
+        <div className="bg-white p-1 rounded-sm overflow-y-auto text-xs">
             {fields.map((field, index) => (
                 <div
                     key={index}
@@ -53,9 +51,15 @@ export default function FieldsPanel({
                         state === "search"
                             ? showCondition(field, index)
                             : state === "sort"
-                                ? updateSortFields([...sortFields, field])
+                                ? updateQuery({
+                                    ...query, sortFields: [...query.sortFields, field]
+
+                                })
                                 : state === "table"
-                                    ? updateTableFields([...tableFields, field])
+                                    ? updateQuery({
+                                        ...query, tableFields: [...query.tableFields, field]
+
+                                    })
                                     : null
                     }
                 >

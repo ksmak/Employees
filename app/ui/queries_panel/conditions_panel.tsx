@@ -14,42 +14,49 @@ export default function ConditionsPanel({
     setConditionModal,
 }: ConditionsPanelProps) {
 
-    const conditions = useEmployeesStore((state) => state.conditions)
+    const query = useEmployeesStore((state) => state.query)
+    const updateQuery = useEmployeesStore((state) => state.updateQuery)
     const updateCondition = useEmployeesStore((state) => state.updateCondition)
-    const sortFields = useEmployeesStore((state) => state.sortFields)
-    const updateSortFields = useEmployeesStore((state) => state.updateSortFields)
-    const tableFields = useEmployeesStore((state) => state.tableFields)
-    const updateTableFields = useEmployeesStore((state) => state.updateTableFields)
 
-    function showCondition(condition: ConditionType, index: number) {
+    const showCondition = (condition: ConditionType, index: number) => {
         updateCondition({ data: condition, index: index })
         setConditionModal(true)
     }
 
+    const removeSortField = (index: number) => {
+        let newSortFields = query.sortFields.filter((_, fieldIndex) => fieldIndex !== index)
+        updateQuery({ ...query, sortFields: newSortFields })
+    }
+
+    const removeTableField = (index: number) => {
+        let newTableFields = query.tableFields.filter((_, fieldIndex) => fieldIndex !== index)
+        updateQuery({ ...query, tableFields: newTableFields })
+    }
+
     return (
-        <div className="bg-white text-xs text-blue-600 p-1 rounded-sm overflow-y-auto">
-            {state === "search" ? conditions.map((cond, index) => (
+        <div className="bg-white p-1 rounded-sm overflow-y-auto text-blue-600 text-xs">
+            {state === "search" ? query.conditions.map((cond, index) => (
                 <div
-                    className="hover: bg-gray-300 hover:text-white text-gray-400"
+                    className="hover:bg-gray-300 text-gray-800 hover:cursor-pointer"
                     key={index}
                     onClick={() => showCondition(cond, index)}
                 >
                     {displayCondition(cond, dictionaries)}
                 </div>
             ))
-                : state === "sort" ? sortFields.map((field, index) => (
+                : state === "sort" ? query.sortFields.map((field, index) => (
                     <div
-                        className="hover:cursor-pointer hover:bg-blue-300 hover:text-white text-blue-400"
+                        className="hover:bg-blue-300 text-blue-800 hover:cursor-pointer"
                         key={index}
-                        onClick={() => updateSortFields(sortFields.filter((_, fieldIndex) => fieldIndex !== index))}
+                        onClick={() => removeSortField(index)}
                     >
                         {field.title}
                     </div>))
-                    : state === "table" ? tableFields.map((field, index) => (
+                    : state === "table" ? query.tableFields.map((field, index) => (
                         <div
-                            className="hover:cursor-pointer hover:bg-blue-300 hover:text-white text-blue-400"
+                            className="hover:bg-blue-300 text-blue-800 hover:cursor-pointer"
                             key={index}
-                            onClick={() => updateTableFields(tableFields.filter((_, fieldIndex) => fieldIndex !== index))}
+                            onClick={() => removeTableField(index)}
                         >
                             {field.title}
                         </div>))

@@ -16,29 +16,28 @@ export default function ConditionModal({
     setConditionModal,
 }: ConditionModalProps) {
 
+    const query = useEmployeesStore((state) => state.query)
+    const updateQuery = useEmployeesStore((state) => state.updateQuery)
     const condition = useEmployeesStore((state) => state.condition)
-    const conditions = useEmployeesStore((state) => state.conditions)
-    const updateConditions = useEmployeesStore((state) => state.updateConditions)
     const [cond, setCond] = useState<ConditionType>(condition.data)
 
     function handlerSave() {
         if (condition.index < 0) {
-            updateConditions([...conditions, cond])
+            updateQuery({ ...query, conditions: [...query.conditions, cond] })
         } else {
-            let newConditions = conditions;
+            let newConditions = [...query.conditions];
             newConditions.splice(condition.index, 1, cond)
-            updateConditions(newConditions)
+            updateQuery({ ...query, conditions: newConditions })
         }
         setConditionModal(false)
     }
 
     function handlerDelete() {
-        if (condition.index < 0) {
-            updateConditions([...conditions, cond])
-        } else {
-            const newConditions = [...conditions]
-            newConditions.splice(condition.index, 1)
-            updateConditions(newConditions)
+        if (condition.index > 0) {
+            updateQuery({
+                ...query,
+                conditions: query.conditions.filter((item) => item.fieldIndex === condition.index)
+            })
         }
         setConditionModal(false)
     }
@@ -47,11 +46,11 @@ export default function ConditionModal({
     const selectedDictionary = selectedField?.dictionary;
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl max-w-xl w-full">
-                <h3 className="text-sm font-bold mb-4">Добавление/Изменение условия</h3>
+        <div className="z-50 fixed inset-0 flex justify-center items-center bg-black/50">
+            <div className="bg-white shadow-xl p-6 rounded-lg w-full max-w-xl">
+                <h3 className="mb-4 font-bold text-sm">Добавление/Изменение условия</h3>
                 <div>
-                    <div className="flex flex-row gap-2 items-center justify-center text-xs mb-2">
+                    <div className="flex flex-row justify-center items-center gap-2 mb-2 text-xs">
                         <div className="flex flex-row items-center">
                             <input
                                 id="logicNone"
@@ -92,7 +91,7 @@ export default function ConditionModal({
                             <label className="px-2" htmlFor="logicOr">ИЛИ</label>
                         </div>
                     </div>
-                    <div className="flex flex-row gap-2 items-center text-xs">
+                    <div className="flex flex-row items-center gap-2 text-xs">
                         <div className="flex flex-row items-center">
                             <label className="px-2" htmlFor="leftBr">{`(`}</label>
                             <input
@@ -106,7 +105,7 @@ export default function ConditionModal({
                             />
                         </div>
                         <select
-                            className="border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none"
+                            className="px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-ellipsis whitespace-nowrap"
                             value={cond.fieldIndex}
                             onChange={(e) => setCond({
                                 ...cond,
@@ -118,7 +117,7 @@ export default function ConditionModal({
                             ))}
                         </select>
                         <select
-                            className="border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-36 focus:outline-none"
+                            className="px-2 py-1 border border-gray-300 rounded focus:outline-none w-36 overflow-hidden text-ellipsis whitespace-nowrap"
                             value={cond.operand}
                             onChange={(e) => setCond({
                                 ...cond,
@@ -147,7 +146,7 @@ export default function ConditionModal({
                     {fields[cond.fieldIndex].fieldType == "text"
                         ? <div>
                             <input
-                                className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                 type="text"
                                 value={cond.value_1}
                                 onChange={(e) => setCond({
@@ -157,7 +156,7 @@ export default function ConditionModal({
                                 placeholder="Значение 1"
                             />
                             <input
-                                className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                 type="text"
                                 value={cond.value_2}
                                 onChange={(e) => setCond({
@@ -170,7 +169,7 @@ export default function ConditionModal({
                         : fields[cond.fieldIndex].fieldType == "number"
                             ? <div>
                                 <input
-                                    className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                    className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                     type="number"
                                     value={cond.value_1}
                                     onChange={(e) => setCond({
@@ -180,7 +179,7 @@ export default function ConditionModal({
                                     placeholder="Значение 1"
                                 />
                                 <input
-                                    className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                    className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                     type="number"
                                     value={cond.value_2}
                                     onChange={(e) => setCond({
@@ -193,7 +192,7 @@ export default function ConditionModal({
                             : fields[cond.fieldIndex].fieldType == "date" ?
                                 <div>
                                     <input
-                                        className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                        className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                         type="date"
                                         value={cond.value_1}
                                         onChange={(e) => setCond({
@@ -203,7 +202,7 @@ export default function ConditionModal({
                                         placeholder="Значение 1"
                                     />
                                     <input
-                                        className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                        className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                         type="date"
                                         value={cond.value_2}
                                         onChange={(e) => setCond({
@@ -216,7 +215,7 @@ export default function ConditionModal({
                                 : fields[cond.fieldIndex].fieldType == "datetime" ?
                                     <div>
                                         <input
-                                            className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                            className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                             type="datetime-local"
                                             value={cond.value_1}
                                             onChange={(e) => setCond({
@@ -226,7 +225,7 @@ export default function ConditionModal({
                                             placeholder="Значение 1"
                                         />
                                         <input
-                                            className="mt-2 border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none text-xs"
+                                            className="mt-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                             type="datetime-local"
                                             value={cond.value_2}
                                             onChange={(e) => setCond({
@@ -239,7 +238,7 @@ export default function ConditionModal({
                                     : fields[cond.fieldIndex].fieldType == "dict" ?
                                         <div>
                                             <select
-                                                className="my-2 text-xs border border-gray-300 px-2 py-1 rounded overflow-hidden whitespace-nowrap text-ellipsis w-full focus:outline-none"
+                                                className="my-2 px-2 py-1 border border-gray-300 rounded focus:outline-none w-full overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                                                 value={cond.value_1}
                                                 onChange={(e) => setCond({
                                                     ...cond,
@@ -255,7 +254,7 @@ export default function ConditionModal({
                                         </div>
                                         : null}
                     <div>
-                        <div className="ml-2 flex flex-row items-center">
+                        <div className="flex flex-row items-center ml-2">
                             <input
                                 id="rightBr"
                                 type="checkbox"
@@ -269,22 +268,22 @@ export default function ConditionModal({
                         </div>
                     </div>
                 </div>
-                <div className='flex flex-row gap-3 items-center justify-center'>
+                <div className='flex flex-row justify-center items-center gap-3'>
                     <button
                         onClick={handlerSave}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
+                        className="bg-gray-300 px-2 py-1 rounded-sm text-xs"
                     >
                         Сохранить
                     </button>
                     <button
                         onClick={handlerDelete}
-                        className="px-2 py-1 bg-red-300 rounded-sm text-xs"
+                        className="bg-red-300 px-2 py-1 rounded-sm text-xs"
                     >
                         Удалить
                     </button>
                     <button
                         onClick={() => setConditionModal(false)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
+                        className="bg-gray-300 px-2 py-1 rounded-sm text-xs"
                     >
                         Отмена
                     </button>

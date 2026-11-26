@@ -1,6 +1,8 @@
-import { ColumnType } from "@/app/lib/types"
-import EmployeesTable from "@/app/ui/employees_table/employees_table"
-import { getEmployees } from "../lib/actions";
+import EmployeesMain from "@/app/ui/employees_table/employees_main"
+import { getEmployees } from "@/app/lib/actions";
+import { columns } from "@/app/lib/config";
+import { Suspense } from "react";
+import { EmployeesSkeleton } from "@/app/ui/skeletons";
 
 interface EmployeesPageProps {
     searchParams: Promise<{
@@ -17,7 +19,7 @@ interface EmployeesPageProps {
 }
 
 export default async function EmployeesPage({ searchParams }: EmployeesPageProps) {
-    //getting search params
+
     const {
         surname,
         name,
@@ -29,7 +31,9 @@ export default async function EmployeesPage({ searchParams }: EmployeesPageProps
         sort,
         sortField
     } = await searchParams
+
     const currentPage = Number(page) || 1
+
     const data = await getEmployees({
         surname: surname || '',
         name: name || '',
@@ -46,48 +50,17 @@ export default async function EmployeesPage({ searchParams }: EmployeesPageProps
         <p>{`Ошибка! ${data.error}`}</p>
     }
 
-    //table columns
-    const columns: ColumnType[] = [
-        {
-            title: 'Фамилия',
-            weight: '16%',
-            field: 'employees.surname',
-        },
-        {
-            title: 'Имя',
-            weight: '16%',
-            field: 'employees.name',
-        },
-        {
-            title: 'Отчество',
-            weight: '16%',
-            field: 'employees.middlename',
-        },
-        {
-            title: 'Управление',
-            weight: '18%',
-            field: 'management_name',
-        },
-        {
-            title: 'Подразделение',
-            weight: '18%',
-            field: 'department_name',
-        },
-        {
-            title: 'Должность',
-            weight: '16%',
-            field: 'position_name',
-        },
-    ]
     return (
         <>
-            <EmployeesTable
-                columns={columns}
-                employees={data.employees || []}
-                currentPage={currentPage}
-                totalPages={data.totalPages || 1}
-                totals={data.totals || 0}
-            />
+            <Suspense fallback={<EmployeesSkeleton />}>
+                <EmployeesMain
+                    columns={columns}
+                    employees={data.employees || []}
+                    currentPage={currentPage}
+                    totalPages={data.totalPages || 1}
+                    totals={data.totals || 0}
+                />
+            </Suspense>
         </>
     )
 }

@@ -5,9 +5,9 @@ import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { deleteEmployee, FormState, updateEmployee } from '@/app/lib/actions'
 import { useDictionaries } from '@/app/contexts/dictionaries'
-import DeleteModal from './delete_modal'
 import EmployeeForm from './employee_form'
 import TopPanel from './top_panel'
+import DeleteModal from '@/app/ui/delete_modal'
 
 interface EmployeeCardProps {
     employee?: EmployeeType
@@ -56,8 +56,9 @@ export default function EmployeeCard({
         <>
             {modal && (
                 <DeleteModal
+                    caption="Вы действительно хотите удалить сотрудника?"
                     setModal={setModal}
-                    handlerDelete={handlerDelete}
+                    removeItem={handlerDelete}
                 />
             )}
             <TopPanel

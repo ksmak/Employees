@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { success, z } from "zod"
+import { z } from "zod"
 import { execute, fetchAll, fetchFirst } from "./database";
-import { ConditionType, DictionaryType, EmployeeType, FieldType, QueryType } from "./types";
+import { DictionaryType, EmployeeType, QueryType } from "./types";
 
 const employeeSchema = z.object({
     surname: z.string()
@@ -59,7 +59,18 @@ type SearchParamsType = {
 };
 
 export async function getEmployee(id: number) {
-    let sql = `SELECT * FROM employees WHERE id = ?`;
+    let sql = `
+        SELECT 
+          employees.*, 
+          genders.name AS gender_name,
+          departments.name AS department_name, 
+          managements.name AS management_name, 
+          positions.name AS position_name
+        FROM employees
+        LEFT JOIN genders ON employees.gender_id = genders.id
+        LEFT JOIN departments ON employees.department_id = departments.id
+        LEFT JOIN managements ON employees.management_id = managements.id
+        LEFT JOIN positions ON employees.position_id = positions.id WHERE employees.id = ?`;
 
     try {
         const data = await fetchFirst<EmployeeType>(sql, [id]);
@@ -206,6 +217,7 @@ export async function getEmployees(params: SearchParamsType) {
     let sql = `
         SELECT 
           employees.*, 
+          genders.name AS gender_name,
           departments.name AS department_name, 
           managements.name AS management_name, 
           positions.name AS position_name
@@ -361,20 +373,69 @@ export async function getEmployeesByQuery(sql: string) {
     }
 }
 
-export async function createQuery(name: string, conditions: ConditionType[], sortFields: FieldType[], tableFields: FieldType[]) {
-    let sql = `
-            INSERT INTO queries(name, conditions, sort_fields, table_fields) VALUES( ?, ?, ?, ? )
+export async function updateQueryItem(query: QueryType) {
+    let sql, params
+
+    if (!query.id) {
+        sql = `
+            INSERT INTO queries(name, conditions, sort_fields, table_fields) 
+            VALUES( ?, ?, ?, ? )
+            RETURNING *;
         `
-    let params = [
-        name,
-        JSON.stringify(conditions),
-        JSON.stringify(sortFields),
-        JSON.stringify(tableFields)
-    ]
+        params = [
+            query.name,
+            JSON.stringify(query.conditions),
+            JSON.stringify(query.sortFields),
+            JSON.stringify(query.tableFields)
+        ]
+    } else {
+        sql = `
+            UPDATE queries SET
+                name = ?, 
+                conditions = ?,
+                sort_fields = ?,
+                table_fields = ?
+            WHERE id = ?
+            RETURNING *;
+        `
+        params = [
+            query.name,
+            JSON.stringify(query.conditions),
+            JSON.stringify(query.sortFields),
+            JSON.stringify(query.tableFields),
+            query.id,
+        ]
+    }
+
 
     try {
-        execute(sql, params)
-        revalidatePath("/queries")
+        const result = await execute<{
+            id: number,
+            name: string,
+            conditions: string,
+            sort_fields: string,
+            table_fields: string,
+            created_at: string,
+            updated_at: string,
+
+        }>(sql, params)
+
+        let query: QueryType = {
+            id: result?.id,
+            name: result?.name || '',
+            conditions: JSON.parse(result?.conditions || "[]"),
+            sortFields: JSON.parse(result?.sort_fields || "[]"),
+            tableFields: JSON.parse(result?.table_fields || "[]"),
+            created_at: result?.created_at,
+            updated_at: result?.updated_at,
+        }
+
+        revalidatePath('/queries')
+
+        return {
+            data: query,
+        }
+
     } catch (error) {
         return {
             error: error instanceof Error
@@ -384,14 +445,35 @@ export async function createQuery(name: string, conditions: ConditionType[], sor
     }
 }
 
-export async function getQuery(id: number) {
+export async function getQueryItem(id: number) {
     let sql = "SELECT * FROM queries WHERE id = ? "
     let params = [id]
     try {
-        const data = await fetchFirst<QueryType>(sql, params)
-        return {
-            query: data
+        const result = await fetchFirst<{
+            id: number,
+            name: string,
+            conditions: string,
+            sort_fields: string,
+            table_fields: string,
+            created_at: string,
+            updated_at: string,
+
+        }>(sql, params)
+
+        let query: QueryType = {
+            id: result?.id,
+            name: result?.name || '',
+            conditions: JSON.parse(result?.conditions || "[]"),
+            sortFields: JSON.parse(result?.sort_fields || "[]"),
+            tableFields: JSON.parse(result?.table_fields || "[]"),
+            created_at: result?.created_at,
+            updated_at: result?.updated_at,
         }
+
+        return {
+            data: query,
+        }
+
     } catch (error) {
         return {
             error: error instanceof Error
@@ -401,12 +483,12 @@ export async function getQuery(id: number) {
     }
 }
 
-export async function deleteQuery(id: number) {
+export async function deleteQueryItem(id: number) {
     let sql = "DELETE FROM queries WHERE id = ?"
 
     try {
         await execute(sql, [id]);
-        revalidatePath("/queries")
+
     } catch (error) {
         return {
             error: error instanceof Error
@@ -419,10 +501,33 @@ export async function deleteQuery(id: number) {
 export async function getQueries() {
     let sql = "SELECT * FROM queries"
     try {
-        const data = await fetchAll<QueryType>(sql, [])
+        const result = await fetchAll<{
+            id: number,
+            name: string,
+            conditions: string,
+            sort_fields: string,
+            table_fields: string,
+            created_at: string,
+            updated_at: string,
+
+        }>(sql, [])
+
+        const data: QueryType[] = result.map((item) => {
+            return {
+                id: item?.id,
+                name: item?.name || '',
+                conditions: JSON.parse(item?.conditions || "[]"),
+                sortFields: JSON.parse(item?.sort_fields || "[]"),
+                tableFields: JSON.parse(item?.table_fields || "[]"),
+                created_at: item?.created_at,
+                updated_at: item?.updated_at,
+            }
+        })
+
         return {
             queries: data
         }
+
     } catch (error) {
         return {
             error: error instanceof Error

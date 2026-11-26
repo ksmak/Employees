@@ -1,81 +1,66 @@
 'use client'
 
-import { createQuery, deleteQuery, getQuery } from "@/app/lib/actions"
+import { updateQueryItem, getQueries, getQueryItem } from "@/app/lib/actions"
 import { useEmployeesStore } from "@/app/lib/stores"
 import { QueryType } from "@/app/lib/types"
 import clsx from "clsx"
-import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
 interface QueryListModalProps {
-    queries: QueryType[],
     isNew: boolean,
     setMessage: React.Dispatch<React.SetStateAction<string>>,
     setQueryListModal: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export default function QueryListModal({
-    queries,
     isNew,
     setMessage,
     setQueryListModal,
 }: QueryListModalProps) {
 
+    const router = useRouter()
+    const [queries, setQueries] = useState<QueryType[]>([])
+    const [queryIndex, setQueryIndex] = useState<number>(0)
     const [name, setName] = useState<string>('')
-    const [query, setQuery] = useState<{ data: QueryType, index: number }>({
-        data: {
-            id: 0,
-            name: '',
-            conditions: '',
-            sortFields: '',
-            tableFields: '',
-        },
-        index: 0
-    })
-    const conditions = useEmployeesStore((state) => state.conditions)
-    const sortFields = useEmployeesStore((state) => state.sortFields)
-    const tableFields = useEmployeesStore((state) => state.tableFields)
-    const updateConditions = useEmployeesStore((state) => state.updateConditions)
-    const updateSortFields = useEmployeesStore((state) => state.updateSortFields)
-    const updateTableFields = useEmployeesStore((state) => state.updateTableFields)
+    const query = useEmployeesStore((state) => state.query)
+    const updateQuery = useEmployeesStore((state) => state.updateQuery)
+
+    useEffect(() => {
+        if (!isNew) {
+            getAllQueries()
+        }
+        setName(query.name)
+    }, [])
+
+    const getAllQueries = async () => {
+        const result = await getQueries()
+
+        if (result?.error) {
+            setMessage(`При получении списка запросов возникла ошибка!\n${result?.error}`)
+            setQueryListModal(false)
+            return
+        }
+
+        setQueries(result.queries || [])
+    }
 
     const saveQuery = async () => {
-        const result = await createQuery(
-            name,
-            conditions,
-            sortFields,
-            tableFields,
-        )
+        updateQuery({ ...query, name: name })
+        const result = await updateQueryItem(query)
 
-        if (!result?.error) {
+        if (result?.error) {
             setMessage(`При сохранении запроса возникла ошибка!\n${result?.error}`)
         }
 
         setQueryListModal(false)
+        router.push(`/queries?id=${result.data?.id}`)
     }
 
-    const openQuery = async (id: number) => {
-        const result = await getQuery(id)
-
-        if (!result.error) {
-            setMessage(`При открытии запроса возникла ошибка!\n${result.error}`)
-        }
-
-        try {
-            updateConditions(JSON.parse(result.query?.conditions || '[]'))
-            updateSortFields(JSON.parse(result.query?.sortFields || '[]'))
-            updateTableFields(JSON.parse(result.query?.tableFields || '[]'))
-        } catch {
-            setMessage("Ошибка! Невозможно прочитать запрос.")
-        }
-    }
-
-    const removeQuery = async (id: number) => {
-        const result = await deleteQuery(id)
-
-        if (!result?.error) {
-            setMessage(`При удалении запроса возникла ошибка!\n${result?.error}`)
-        }
-
+    const openQuery = async (index: number) => {
+        setQueryListModal(false)
+        // updateQuery(queries[index])
+        router.push(`/queries?id=${queries[index].id}`)
     }
 
     return (
@@ -90,47 +75,39 @@ export default function QueryListModal({
                         onChange={(e) => setName(e.target.value)}
                     />
                 </div>
-                    : <ul className="h-24 overflow-y-auto flex flex-col text-sm">
+                    : <ul className="h-24 overflow-y-auto flex flex-col text-sm border border-gray-400">
                         {queries.map((item, index) => (
                             <li
                                 key={item.id}
-                                className={clsx("hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-l border-r border-gray-400",
-                                    { "bg-gray-300": item.id === index },
+                                className={clsx("text-xs hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-gray-400",
+                                    { "bg-gray-400": queryIndex === index },
                                 )}
-                                onClick={() => setQuery({ data: item, index })}
+                                onClick={() => setQueryIndex(index)}
                             >
                                 {item.name}
                             </li>
                         ))}
                     </ul>}
-                <div className='flex flex-row gap-3 items-center justify-center'>
+                <div className='flex flex-row gap-3 items-center justify-center mt-2'>
                     <button
                         onClick={saveQuery}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
+                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
                         disabled={!name}
                         hidden={!isNew}
                     >
                         Сохранить
                     </button>
                     <button
-                        onClick={() => openQuery(query.data.id)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
-                        disabled={query.index < 0}
+                        onClick={() => openQuery(queryIndex)}
+                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
+                        // disabled={query.index <= 0}
                         hidden={isNew}
                     >
                         Открыть
                     </button>
                     <button
-                        onClick={() => removeQuery(query.data.id)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
-                        disabled={query.index < 0}
-                        hidden={isNew}
-                    >
-                        Удалить
-                    </button>
-                    <button
                         onClick={() => setQueryListModal(false)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs"
+                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
                     >
                         Закрыть
                     </button>

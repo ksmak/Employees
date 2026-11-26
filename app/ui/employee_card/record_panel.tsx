@@ -6,6 +6,7 @@ import { LuChevronLeft } from "react-icons/lu";
 import { LuChevronRight } from "react-icons/lu";
 import { LuChevronsLeft } from "react-icons/lu";
 import { LuChevronsRight } from "react-icons/lu";
+import Button from "@/app/ui/button";
 
 export default function RecordPanel() {
     const router = useRouter()
@@ -18,34 +19,34 @@ export default function RecordPanel() {
     const next = current >= employees.length - 1 ? employees.length - 1 : current + 1
 
     return (
-        <div className="flex flex-row gap-3 items-center">
-            <button
-                className="border border-gray-400 hover:cursor-pointer hover:bg-gray-300 rounded-sm px-2 py-1 text-xs"
+        <div className="flex flex-row items-center gap-2">
+            <Button
+                secondary
                 onClick={() => { router.push(`/employees/${employees[first].id}`); updateCurrent(first); }}
             >
                 <LuChevronsLeft />
-            </button>
-            <button
-                className="border border-gray-400 hover:cursor-pointer hover:bg-gray-300 rounded-sm px-2 py-1 text-xs"
+            </Button>
+            <Button
+                secondary
                 onClick={() => { router.push(`/employees/${employees[prev].id}`); updateCurrent(prev); }}
             >
                 <LuChevronLeft />
-            </button>
-            <div className="text-xs text-gray-800 p-1">
-                {current}
+            </Button>
+            <div className="text-gray-800 text-xs">
+                {current + 1}
             </div>
-            <button
-                className="border border-gray-400 hover:cursor-pointer hover:bg-gray-300 rounded-sm px-2 py-1 text-xs"
+            <Button
+                secondary
                 onClick={() => { router.push(`/employees/${employees[next].id}`); updateCurrent(next); }}
             >
                 <LuChevronRight />
-            </button>
-            <button
-                className="border border-gray-400 hover:cursor-pointer hover:bg-gray-300 rounded-sm px-2 py-1 text-xs"
+            </Button>
+            <Button
+                secondary
                 onClick={() => { router.push(`/employees/${employees[last].id}`); updateCurrent(last); }}
             >
                 <LuChevronsRight />
-            </button>
+            </Button>
         </div>
     )
 }

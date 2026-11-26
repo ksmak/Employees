@@ -49,7 +49,6 @@ export default function EmployeesFilter({
         });
     }
 
-    // Debounce the search input so it doesn't refetch on every keystroke
     useEffect(() => {
         const timeout = setTimeout(() => {
             updateParams({ surname: surname || null, name: name || null, middlename: middlename || null, department: department || null, management: management || null, position: position || null });
@@ -61,7 +60,7 @@ export default function EmployeesFilter({
     return (
         <>
             <div
-                className="grid text-xs font-medium pr-2"
+                className="grid pr-2 font-medium text-xs"
                 style={{ gridTemplateColumns: colsWeight }}
             >
                 <input

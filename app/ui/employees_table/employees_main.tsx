@@ -18,7 +18,7 @@ interface EmployeesTableProps {
 }
 
 
-export default function EmployeesTable({
+export default function EmployeesMain({
     columns,
     employees,
     currentPage,
@@ -34,7 +34,7 @@ export default function EmployeesTable({
     if (!data) return null
 
     return (
-        <div className="min-h-0 flex flex-col">
+        <div className="flex flex-col min-h-0">
             <EmployeesPanel />
             <EmployeesTitle columns={columns} />
             <EmployeesFilter
