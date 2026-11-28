@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { ConditionType, EmployeeType, QueryType } from "./types"
+import { ConditionType, Dictionaries, EmployeeType, QueryType } from "./types"
 
 interface EmployeesStoreType {
     isFill: boolean,

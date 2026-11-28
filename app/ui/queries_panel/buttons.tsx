@@ -4,7 +4,7 @@ import { deleteQueryItem, getEmployeesByQuery } from "@/app/lib/actions"
 import { exportTable, fillEmployees, generateSQL, sortData } from "@/app/lib/config"
 import { useEmployeesStore } from "@/app/lib/stores"
 import { QueryStateType } from "@/app/lib/types"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import DeleteModal from "@/app/ui/delete_modal"
 import Button from "@/app/ui/button"
@@ -12,7 +12,6 @@ import Button from "@/app/ui/button"
 interface ButtonsProps {
     setMessage: React.Dispatch<React.SetStateAction<string>>,
     state: QueryStateType,
-    setState: React.Dispatch<React.SetStateAction<QueryStateType>>,
     setIsNewQuery: React.Dispatch<React.SetStateAction<boolean>>,
     setQueryModal: React.Dispatch<React.SetStateAction<boolean>>,
     setQueryListModal: React.Dispatch<React.SetStateAction<boolean>>,
@@ -21,12 +20,12 @@ interface ButtonsProps {
 export default function Buttons({
     setMessage,
     state,
-    setState,
     setIsNewQuery,
     setQueryModal,
     setQueryListModal,
 }: ButtonsProps) {
 
+    const searchParams = useSearchParams()
     const router = useRouter()
     const [modal, setModal] = useState<boolean>(false)
     const query = useEmployeesStore((state) => state.query)
@@ -56,7 +55,7 @@ export default function Buttons({
         if (result.employees && result.employees.length > 0) {
             updateEmployees(result.employees)
             updateCurrent(0)
-            updateLastLink('/queries')
+            updateLastLink("/queries?" + searchParams.toString())
             setQueryModal(true)
             updateIsFill(false)
 
@@ -90,7 +89,7 @@ export default function Buttons({
         }
         let sortedEmployees = sortData(filledEmployees, query.sortFields)
         updateEmployees(sortedEmployees)
-        setState("table")
+        setQueryModal(true)
     }
 
     const executExcel = async () => {
@@ -134,7 +133,6 @@ export default function Buttons({
                         <Button
                             primary
                             onClick={() => { setIsNewQuery(true); setQueryListModal(true) }}
-                            hidden={!query.id}
                         >
                             Сохранить запрос
                         </Button>
@@ -156,9 +154,9 @@ export default function Buttons({
                             </Button>
                             <Button
                                 secondary
-                                onClick={() => setState("search")}
+                                onClick={() => setQueryModal(true)}
                             >
-                                Отмена
+                                Закрыть
                             </Button>
                         </>
                         : state === "table"
@@ -171,9 +169,9 @@ export default function Buttons({
                                 </Button>
                                 <Button
                                     secondary
-                                    onClick={() => setState("sort")}
+                                    onClick={() => setQueryModal(true)}
                                 >
-                                    Отмена
+                                    Закрыть
                                 </Button>
                             </>
                             : null}

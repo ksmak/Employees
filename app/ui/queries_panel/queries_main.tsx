@@ -1,8 +1,7 @@
 'use client'
 
-import { useDictionaries } from "@/app/contexts/dictionaries"
-import { QueryStateType } from "@/app/lib/types"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Dictionaries, QueryStateType } from "@/app/lib/types"
+import { useCallback, useEffect, useState } from "react"
 import ConditionModal from "./condition_modal"
 import Buttons from "./buttons"
 import MessageModal from "./message_modal"
@@ -14,12 +13,12 @@ import { fields } from "@/app/lib/config"
 import { useSearchParams } from "next/navigation"
 import { getQueryItem } from "@/app/lib/actions"
 import { useEmployeesStore } from "@/app/lib/stores"
+import { useDictionaries } from "@/app/providers/dictionary_provider"
 
 
 export default function QueriesMain() {
     const searchParams = useSearchParams()
     const queryId = searchParams.get('id')
-    const { data, isLoading, error } = useDictionaries()
     const [state, setState] = useState<QueryStateType>("search")
     const [message, setMessage] = useState('')
     const [conditionModal, setConditionModal] = useState<boolean>(false)
@@ -28,6 +27,13 @@ export default function QueriesMain() {
     const [isNewQuery, setIsNewQuery] = useState<boolean>(false)
     const query = useEmployeesStore((state) => state.query)
     const updateQuery = useEmployeesStore((state) => state.updateQuery)
+    const { data, error, isLoading } = useDictionaries()
+    const emptyDict: Dictionaries = {
+        genders: [],
+        managements: [],
+        departments: [],
+        positions: [],
+    }
 
     const openQuery = useCallback(async (id: string) => {
         const result = await getQueryItem(Number(id))
@@ -57,9 +63,7 @@ export default function QueriesMain() {
 
     if (isLoading) return <p>Загрузка справочников...</p>
 
-    if (error) return <p>{error}</p>
-
-    if (!data) return null
+    if (error) throw new Error(error)
 
     return (
         <>
@@ -71,7 +75,7 @@ export default function QueriesMain() {
             )}
             {conditionModal && <ConditionModal
                 fields={fields}
-                dictionaries={data}
+                dictionaries={data || emptyDict}
                 setConditionModal={setConditionModal}
             />}
             {queryModal && <QueryModal
@@ -87,7 +91,6 @@ export default function QueriesMain() {
                 <Buttons
                     setMessage={setMessage}
                     state={state}
-                    setState={setState}
                     setIsNewQuery={setIsNewQuery}
                     setQueryModal={setQueryModal}
                     setQueryListModal={setQueryListModal}
@@ -103,7 +106,7 @@ export default function QueriesMain() {
                 />
                 <ConditionsPanel
                     state={state}
-                    dictionaries={data}
+                    dictionaries={data || emptyDict}
                     setConditionModal={setConditionModal}
                 />
             </div>

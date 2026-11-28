@@ -1,7 +1,6 @@
 'use client'
 
-import { FormState } from "@/app/lib/actions"
-import { Dictionaries, DictionaryType, EmployeeType } from "@/app/lib/types"
+import { Dictionaries, DictionaryType, EmployeeType, FormState } from "@/app/lib/types"
 
 interface EmployeeFormProps {
     employee: EmployeeType | undefined,
@@ -9,7 +8,7 @@ interface EmployeeFormProps {
     state: FormState,
     edit: boolean,
     pending: boolean,
-    data: Dictionaries | null,
+    dictionaries: Dictionaries | null,
 }
 
 export default function EmployeeForm({
@@ -18,7 +17,7 @@ export default function EmployeeForm({
     state,
     edit,
     pending,
-    data,
+    dictionaries,
 }: EmployeeFormProps) {
     return (
         <form id="formEmployee" name="formEmployee" action={action}>
@@ -27,11 +26,11 @@ export default function EmployeeForm({
                 name="employeeId"
                 defaultValue={employee?.id}
             />
-            <fieldset className="text-xs w-full border border-gray-300 rounded-sm p-2">
+            <fieldset className="p-2 border border-gray-300 rounded-sm w-full text-xs">
                 <legend className="font-medium">
                     Персональные данные
                 </legend>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="gap-3 grid grid-cols-3">
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="surname">Фамилия</label>
                         <input
@@ -43,7 +42,7 @@ export default function EmployeeForm({
                             required
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.surname}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.surname}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="name">Имя</label>
@@ -56,7 +55,7 @@ export default function EmployeeForm({
                             required
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.name}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.name}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="middlename">Отчество</label>
@@ -68,7 +67,7 @@ export default function EmployeeForm({
                             name="middlename"
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.middlename}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.middlename}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="birthdate">Дата рождения</label>
@@ -80,7 +79,7 @@ export default function EmployeeForm({
                             name="birthdate"
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.birthdate}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.birthdate}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="gender">Пол</label>
@@ -93,19 +92,19 @@ export default function EmployeeForm({
                             disabled={!edit || pending}
                         >
                             <option value="">-</option>
-                            {data?.genders.map((gender: DictionaryType) => (
+                            {dictionaries?.genders.map((gender: DictionaryType) => (
                                 <option key={gender.id} value={String(gender.id)}>{gender.name}</option>
                             ))}
                         </select>
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.gender_id}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.gender_id}</div>
                     </div>
                 </div>
             </fieldset>
-            <fieldset className="mt-1 text-xs w-full border border-gray-300 rounded-sm p-2">
+            <fieldset className="mt-1 p-2 border border-gray-300 rounded-sm w-full text-xs">
                 <legend className="font-medium">
                     Контакты
                 </legend>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="gap-3 grid grid-cols-3">
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="phone">Телефон</label>
                         <input
@@ -116,7 +115,7 @@ export default function EmployeeForm({
                             name="phone"
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.phone}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.phone}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="address">Адрес</label>
@@ -128,7 +127,7 @@ export default function EmployeeForm({
                             name="address"
                             disabled={!edit || pending}
                         />
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.email}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.email}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="email">Email</label>
@@ -143,11 +142,11 @@ export default function EmployeeForm({
                     </div>
                 </div>
             </fieldset>
-            <fieldset className="mt-1 text-xs w-full border border-gray-300 rounded-sm p-2">
+            <fieldset className="mt-1 p-2 border border-gray-300 rounded-sm w-full text-xs">
                 <legend className="font-medium">
                     Должность
                 </legend>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="gap-3 grid grid-cols-3">
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="management_id">Подразделение</label>
                         <select
@@ -159,11 +158,11 @@ export default function EmployeeForm({
                             disabled={!edit || pending}
                         >
                             <option value="">-</option>
-                            {data?.managements.map((management: DictionaryType) => (
+                            {dictionaries?.managements.map((management: DictionaryType) => (
                                 <option key={management.id} value={String(management.id)}>{management.name}</option>
                             ))}
                         </select>
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.management_id}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.management_id}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="department_id">Управление</label>
@@ -176,11 +175,11 @@ export default function EmployeeForm({
                             disabled={!edit || pending}
                         >
                             <option value="">-</option>
-                            {data?.departments.map((department: DictionaryType) => (
+                            {dictionaries?.departments.map((department: DictionaryType) => (
                                 <option key={department.id} value={String(department.id)}>{department.name}</option>
                             ))}
                         </select>
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.department_id}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.department_id}</div>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="ml-1" htmlFor="position_id">Должность</label>
@@ -193,11 +192,11 @@ export default function EmployeeForm({
                             disabled={!edit || pending}
                         >
                             <option value="">-</option>
-                            {data?.positions.map((position: DictionaryType) => (
+                            {dictionaries?.positions.map((position: DictionaryType) => (
                                 <option key={position.id} value={String(position.id)}>{position.name}</option>
                             ))}
                         </select>
-                        <div className='ml-1 text-xs text-red-600'>{state?.errors?.position_id}</div>
+                        <div className='ml-1 text-red-600 text-xs'>{state?.errors?.position_id}</div>
                     </div>
                 </div>
             </fieldset>

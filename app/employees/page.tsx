@@ -1,8 +1,6 @@
 import EmployeesMain from "@/app/ui/employees_table/employees_main"
 import { getEmployees } from "@/app/lib/actions";
 import { columns } from "@/app/lib/config";
-import { Suspense } from "react";
-import { EmployeesSkeleton } from "@/app/ui/skeletons";
 
 interface EmployeesPageProps {
     searchParams: Promise<{
@@ -51,16 +49,12 @@ export default async function EmployeesPage({ searchParams }: EmployeesPageProps
     }
 
     return (
-        <>
-            <Suspense fallback={<EmployeesSkeleton />}>
-                <EmployeesMain
-                    columns={columns}
-                    employees={data.employees || []}
-                    currentPage={currentPage}
-                    totalPages={data.totalPages || 1}
-                    totals={data.totals || 0}
-                />
-            </Suspense>
-        </>
+        <EmployeesMain
+            columns={columns}
+            employees={data.employees || []}
+            currentPage={currentPage}
+            totalPages={data.totalPages || 1}
+            totals={data.totals || 0}
+        />
     )
 }

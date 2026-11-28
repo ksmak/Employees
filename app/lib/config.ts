@@ -2,6 +2,8 @@ import { ColumnType, ConditionType, Dictionaries, EmployeeType, FieldType, Query
 import ExcelJS from 'exceljs'
 import { getEmployee } from "./actions"
 
+export const saltRounds = 10
+
 export const columns: ColumnType[] = [
     {
         title: 'Фамилия',

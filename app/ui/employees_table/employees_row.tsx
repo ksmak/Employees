@@ -24,16 +24,16 @@ export default function EmployeesRow({
 
   return (
     <div
-      className={clsx("grid text-xs even:bg-gray-100 hover:bg-gray-200")}
+      className={clsx("grid hover:bg-gray-200 even:bg-gray-100 text-xs hover:cursor-pointer")}
       style={{ gridTemplateColumns: colsWeight }}
       onClick={handlerOpen}
     >
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.surname}</div>
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.name}</div>
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.middlename}</div>
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.management_name}</div>
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.department_name}</div>
-      <div className="overflow-hidden whitespace-nowrap text-ellipsis border border-gray-300 px-1">{employee.position_name}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.surname}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.name}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.middlename}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.management_name}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.department_name}</div>
+      <div className="px-1 border border-gray-300 overflow-hidden text-ellipsis whitespace-nowrap">{employee.position_name}</div>
     </div>
   );
 }

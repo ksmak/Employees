@@ -7,6 +7,8 @@ import { useState, useTransition } from "react"
 import DeleteModal from "@/app/ui/delete_modal"
 import SaveModal from "@/app/ui/save_modal"
 import Button from "@/app/ui/button"
+import { BiTrash } from "react-icons/bi";
+import { TbEditFilled } from "react-icons/tb";
 
 interface DictionaryMainProps {
     dict: string
@@ -119,13 +121,14 @@ export default function DictionaryMain({
                             primary
                             onClick={() => { setEditModal(true); setDictId(d.id); setValue(d.name); }}
                         >
-                            Редактировать
+
+                            <TbEditFilled />
                         </Button>
                         <Button
                             danger
                             onClick={() => { setDelModal(true); setDictId(d.id); }}
                         >
-                            Удалить
+                            <BiTrash />
                         </Button>
                     </div>
                 ))}

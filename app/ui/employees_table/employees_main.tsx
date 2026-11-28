@@ -6,7 +6,8 @@ import EmployeesFilter from "./employees_filter"
 import EmployeesRows from "./employees_rows"
 import EmployeesPagination from "./employees_pagination"
 import EmployeesPanel from "./employees_panel"
-import { useDictionaries } from "@/app/contexts/dictionaries"
+import { useEffect } from "react"
+import { useDictionaries } from "@/app/providers/dictionary_provider"
 
 
 interface EmployeesTableProps {
@@ -25,13 +26,11 @@ export default function EmployeesMain({
     totalPages,
     totals,
 }: EmployeesTableProps) {
-    const { data, isLoading, error } = useDictionaries()
+    const { data, error, isLoading } = useDictionaries()
 
     if (isLoading) return <p>Загрузка справочников...</p>
 
-    if (error) return <p>{error}</p>
-
-    if (!data) return null
+    if (error) return <div>{error}</div>
 
     return (
         <div className="flex flex-col min-h-0">
@@ -39,9 +38,9 @@ export default function EmployeesMain({
             <EmployeesTitle columns={columns} />
             <EmployeesFilter
                 columns={columns}
-                departments={data.departments}
-                managements={data.managements}
-                positions={data.positions}
+                departments={data?.departments || []}
+                managements={data?.managements || []}
+                positions={data?.positions || []}
             />
             <EmployeesRows
                 columns={columns}

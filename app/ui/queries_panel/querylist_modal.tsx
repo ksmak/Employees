@@ -46,7 +46,9 @@ export default function QueryListModal({
     }
 
     const saveQuery = async () => {
-        updateQuery({ ...query, name: name })
+        let newQuery = query
+        newQuery.name = name
+        updateQuery(newQuery)
         const result = await updateQueryItem(query)
 
         if (result?.error) {
@@ -64,22 +66,22 @@ export default function QueryListModal({
     }
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
-                <h3 className="text-sm font-bold mb-4">Запросы</h3>
+        <div className="z-50 fixed inset-0 flex justify-center items-center bg-black/50">
+            <div className="bg-white shadow-xl p-6 rounded-lg w-full max-w-sm">
+                <h3 className="mb-4 font-bold text-sm">Запросы</h3>
                 {isNew ? <div>
                     <input
-                        className="w-full text-xs mb-3 border border-gray-300 rounded-sm p-1 focus:outline-none text-blue-600"
+                        className="mb-3 p-1 border border-gray-300 rounded-sm focus:outline-none w-full text-blue-600 text-xs"
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                     />
                 </div>
-                    : <ul className="h-24 overflow-y-auto flex flex-col text-sm border border-gray-400">
+                    : <ul className="flex flex-col border border-gray-400 h-24 overflow-y-auto text-sm">
                         {queries.map((item, index) => (
                             <li
                                 key={item.id}
-                                className={clsx("text-xs hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-gray-400",
+                                className={clsx("hover:bg-gray-300 p-1 border-gray-400 border-t text-xs hover:cursor-pointer",
                                     { "bg-gray-400": queryIndex === index },
                                 )}
                                 onClick={() => setQueryIndex(index)}
@@ -88,10 +90,10 @@ export default function QueryListModal({
                             </li>
                         ))}
                     </ul>}
-                <div className='flex flex-row gap-3 items-center justify-center mt-2'>
+                <div className='flex flex-row justify-center items-center gap-3 mt-2'>
                     <button
                         onClick={saveQuery}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
+                        className="bg-gray-300 hover:bg-gray-400 px-2 py-1 rounded-sm text-xs hover:cursor-pointer"
                         disabled={!name}
                         hidden={!isNew}
                     >
@@ -99,7 +101,7 @@ export default function QueryListModal({
                     </button>
                     <button
                         onClick={() => openQuery(queryIndex)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
+                        className="bg-gray-300 hover:bg-gray-400 px-2 py-1 rounded-sm text-xs hover:cursor-pointer"
                         // disabled={query.index <= 0}
                         hidden={isNew}
                     >
@@ -107,7 +109,7 @@ export default function QueryListModal({
                     </button>
                     <button
                         onClick={() => setQueryListModal(false)}
-                        className="px-2 py-1 bg-gray-300 rounded-sm text-xs hover:cursor-pointer hover:bg-gray-400"
+                        className="bg-gray-300 hover:bg-gray-400 px-2 py-1 rounded-sm text-xs hover:cursor-pointer"
                     >
                         Закрыть
                     </button>

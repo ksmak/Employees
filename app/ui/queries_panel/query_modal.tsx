@@ -18,31 +18,31 @@ export default function QueryModal({
     const updateEmployees = useEmployeesStore((state) => state.updateEmployees)
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
-                <h3 className="text-sm font-bold mb-4">{`Найдено ${employees.length} записей`}</h3>
+        <div className="z-50 fixed inset-0 flex justify-center items-center bg-black/50">
+            <div className="bg-white shadow-xl p-6 rounded-lg w-full max-w-sm">
+                <h3 className="mb-4 font-bold text-sm">{`Найдено ${employees.length} записей`}</h3>
                 <div className="flex flex-col text-sm">
                     <Link
-                        className="hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-l border-r border-gray-400"
+                        className="hover:bg-gray-300 p-1 border-gray-400 border-t border-r border-l hover:cursor-pointer"
                         href={`/employees/${employees[0].id}`}
                     >
                         Просмотр/Редактирование
                     </Link>
                     <div
-                        className="hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-l border-r border-gray-400"
+                        className="hover:bg-gray-300 p-1 border-gray-400 border-t border-r border-l hover:cursor-pointer"
                         onClick={() => { setState("sort"); setQueryModal(false); }}
                     >
                         Сортировка
                     </div>
                     <div
-                        className="hover:bg-gray-300 hover:cursor-pointer p-1 border-t border-l border-r border-gray-400"
+                        className="hover:bg-gray-300 p-1 border-gray-400 border-t border-r border-l hover:cursor-pointer"
                         onClick={() => { setState("table"); setQueryModal(false); }}
                     >
                         Вывод в Excel
                     </div>
                     <div
-                        className="hover:bg-gray-300 hover:cursor-pointer p-1 border border-gray-400"
-                        onClick={() => { updateEmployees([]); setQueryModal(false); }}
+                        className="hover:bg-gray-300 p-1 border border-gray-400 hover:cursor-pointer"
+                        onClick={() => { setState("search"); setQueryModal(false); }}
                     >
                         Закрыть
                     </div>

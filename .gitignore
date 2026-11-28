@@ -3,3 +3,5 @@
 .vscode
 .env
 employees.db
+.env
+.env.local

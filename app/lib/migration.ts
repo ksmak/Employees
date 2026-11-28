@@ -1,4 +1,6 @@
 import { db } from "@/app/lib/database"
+import bcrypt from "bcryptjs"
+import { saltRounds } from "./config"
 
 export const migrate = () => {
     db.serialize(() => {
@@ -100,6 +102,17 @@ export const migrate = () => {
             )
         `)
 
+        db.run(`
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                password TEXT NOT NULL,
+                role TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (DATETIME('now', 'localtime')),
+                updated_at TEXT NOT NULL DEFAULT (DATETIME('now', 'localtime'))
+            )
+        `)
+
         // =========================
         // ТРИГГЕРЫ
         // =========================
@@ -130,6 +143,14 @@ export const migrate = () => {
                 WHERE id = NEW.id;
             END
         `)
+
+        // =========================
+        // ДОБАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯ admin
+        // =========================
+        db.run(`
+                INSERT INTO users (email, password, role)
+                VALUES(?, ?, ?)
+            `, ['admin@mail.com', bcrypt.hashSync('12345', saltRounds), 'admin'])
 
         // =========================
         // ЗАПОЛНЕНИЕ СПРАВОЧНИКОВ

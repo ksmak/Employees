@@ -1,13 +1,14 @@
 'use client'
 
-import { EmployeeType } from '@/app/lib/types'
+import { EmployeeType, FormState } from '@/app/lib/types'
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { deleteEmployee, FormState, updateEmployee } from '@/app/lib/actions'
-import { useDictionaries } from '@/app/contexts/dictionaries'
+import { deleteEmployee, updateEmployee } from '@/app/lib/actions'
 import EmployeeForm from './employee_form'
 import TopPanel from './top_panel'
 import DeleteModal from '@/app/ui/delete_modal'
+import { useEmployeesStore } from '@/app/lib/stores'
+import { useDictionaries } from '@/app/providers/dictionary_provider'
 
 interface EmployeeCardProps {
     employee?: EmployeeType
@@ -16,12 +17,13 @@ interface EmployeeCardProps {
 export default function EmployeeCard({
     employee
 }: EmployeeCardProps) {
-    const { data, isLoading, error } = useDictionaries()
+    const lastLink = useEmployeesStore((state) => state.lastLink)
     const [edit, setEdit] = useState(!employee)
     const [modal, setModal] = useState(false)
     const initialState: FormState = { success: false }
     const [state, action, pending] = useActionState(updateEmployee, initialState)
     const router = useRouter()
+    const { data, error, isLoading } = useDictionaries()
     const isNew = !employee
 
     useEffect(() => {
@@ -30,7 +32,7 @@ export default function EmployeeCard({
         }
     }, [state])
 
-    const handlerCancel = () => {
+    const handleCancel = () => {
         if (isNew) {
             router.push("/employees")
             return
@@ -39,18 +41,16 @@ export default function EmployeeCard({
         setEdit(false)
     }
 
-    const handlerDelete = async () => {
+    const handleDelete = async () => {
         if (employee?.id) {
             await deleteEmployee(employee.id)
-            router.push("/employees")
+            router.push(lastLink)
         }
     }
 
     if (isLoading) return <p>Загрузка справочников...</p>
 
-    if (error) return <p>{error}</p>
-
-    if (!data) return null
+    if (error) throw new Error(error)
 
     return (
         <>
@@ -58,7 +58,7 @@ export default function EmployeeCard({
                 <DeleteModal
                     caption="Вы действительно хотите удалить сотрудника?"
                     setModal={setModal}
-                    removeItem={handlerDelete}
+                    removeItem={handleDelete}
                 />
             )}
             <TopPanel
@@ -66,7 +66,7 @@ export default function EmployeeCard({
                 edit={edit}
                 isNew={isNew}
                 setEdit={setEdit}
-                handlerCancel={handlerCancel}
+                handlerCancel={handleCancel}
                 setModal={setModal}
             />
             <EmployeeForm
@@ -75,7 +75,7 @@ export default function EmployeeCard({
                 state={state}
                 edit={edit}
                 pending={pending}
-                data={data}
+                dictionaries={data}
             />
         </>
     )

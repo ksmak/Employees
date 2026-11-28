@@ -1,7 +1,56 @@
+export type RoleType = "admin" | "editor" | "reader"
+
+export type UserType = {
+  email: string;
+  password: string;
+  role: RoleType;
+}
+
+export type SignInFormState = {
+  success: boolean;
+  errors?: {
+    email?: string[];
+    password?: string[];
+  },
+  message?: string;
+  values?: {
+    email?: string;
+  }
+}
+
+export type FormState = {
+  success?: boolean;
+  errors?: {
+    surname?: string[];
+    name?: string[];
+    middlename?: string[];
+    birthdate?: string[];
+    gender_id?: string[];
+    email?: string[];
+    phone?: string[];
+    department_id?: string[];
+    management_id?: string[];
+    position_id?: string[];
+  };
+  message?: string;
+}
+
+export type SearchParamsType = {
+  surname?: string;
+  name?: string;
+  middlename?: string;
+  department?: string;
+  management?: string;
+  position?: string;
+  page?: string;
+  sort?: string;
+  sortField?: string;
+};
+
 export type DictionaryType = {
   id: number;
   name: string;
-};
+}
 
 export type Dictionaries = {
   genders: DictionaryType[],

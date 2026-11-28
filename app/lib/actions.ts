@@ -2,63 +2,99 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { z } from "zod"
 import { execute, fetchAll, fetchFirst } from "./database";
-import { DictionaryType, EmployeeType, QueryType } from "./types";
+import { DictionaryType, EmployeeType, FormState, QueryType, SearchParamsType, SignInFormState, UserType } from "./types";
+import { z } from "zod"
+import { employeeSchema, signInSchema } from "./zod";
+import { auth, signIn } from "./auth";
+import { AuthError } from "next-auth";
 
-const employeeSchema = z.object({
-    surname: z.string()
-        .min(2, "Фамилия должна содержать минимум 2 символа"),
+export async function login(
+    initialState: SignInFormState,
+    formData: FormData
+): Promise<SignInFormState> {
+    const rawData = {
+        email: formData.get('email'),
+        password: formData.get('password'),
+    }
 
-    name: z.string()
-        .min(2, "Имя должно содержать минимум 2 символа"),
+    const validation = signInSchema.safeParse(rawData)
 
-    middlename: z.string().optional(),
+    if (!validation.success) {
+        return {
+            success: false,
+            errors: z.flattenError(validation.error).fieldErrors,
+            message: "Проверьте правильность заполнения формы!",
+            values: {
+                email: rawData.email as string
+            }
+        }
+    }
 
-    birthdate: z.string()
-        .min(1, "Укажите дату рождения"),
+    try {
+        await signIn("credentials", {
+            email: validation.data.email,
+            password: validation.data.password,
+            redirect: false,
+        })
 
-    gender_id: z.string().min(1, "Выберите пол"),
+        return {
+            success: true
+        }
 
-    email: z.email("Некорректный email"),
-
-    phone: z.string()
-        .min(10, "Некорректный номер телефона"),
-    department_id: z.string().min(1, "Выберите отдел"),
-    management_id: z.string().min(1, "Выберите управление"),
-    position_id: z.string().min(1, "Выберите должность"),
-});
-
-export type FormState = {
-    success?: boolean;
-    errors?: {
-        surname?: string[];
-        name?: string[];
-        middlename?: string[];
-        birthdate?: string[];
-        gender_id?: string[];
-        email?: string[];
-        phone?: string[];
-        department_id?: string[];
-        management_id?: string[];
-        position_id?: string[];
-    };
-    message?: string;
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case "CredentialsSignin":
+                case "CallbackRouteError":
+                    return {
+                        success: false,
+                        message: "Неверные данные!",
+                        values: {
+                            email: validation.data.email
+                        }
+                    }
+                default:
+                    return {
+                        success: false,
+                        message: "Неизвестная ошибка!",
+                        values: {
+                            email: validation.data.email
+                        }
+                    }
+            }
+        }
+        throw error
+    }
 }
 
-type SearchParamsType = {
-    surname?: string;
-    name?: string;
-    middlename?: string;
-    department?: string;
-    management?: string;
-    position?: string;
-    page?: string;
-    sort?: string;
-    sortField?: string;
-};
+export async function getUser(email: string) {
+    let sql = `SELECT * FROM users WHERE email = ?`
+
+    try {
+        const user = await fetchFirst<UserType>(sql, [email])
+
+        return {
+            user: user
+        }
+
+    } catch (error) {
+        return {
+            error: error instanceof Error
+                ? error.message
+                : "Произошла неизвестная ошибка"
+        }
+    }
+}
 
 export async function getEmployee(id: number) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
     let sql = `
         SELECT 
           employees.*, 
@@ -88,6 +124,19 @@ export async function getEmployee(id: number) {
 }
 
 export async function deleteEmployee(id: number) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     let sql = `DELETE FROM employees WHERE id = ?`;
 
     try {
@@ -106,6 +155,19 @@ export async function deleteEmployee(id: number) {
 }
 
 export async function updateEmployee(initialState: FormState, formData: FormData) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     const rawData = {
         employeeId: formData.get('employeeId'),
         surname: formData.get('surname'),
@@ -294,7 +356,40 @@ export async function getEmployees(params: SearchParamsType) {
     }
 }
 
+export async function getAllDictionaries() {
+    const [gendersRes, departmentsRes, managementsRes, positionsRes] =
+        await Promise.all([
+            getDictionary('genders'),
+            getDictionary('departments'),
+            getDictionary('managements'),
+            getDictionary('positions'),
+        ])
+
+    if (
+        gendersRes.error ||
+        departmentsRes.error ||
+        managementsRes.error ||
+        positionsRes.error
+    ) {
+        throw new Error('Ошибка загрузки справочников')
+    }
+
+    return {
+        genders: gendersRes.dictionary || [],
+        departments: departmentsRes.dictionary || [],
+        managements: managementsRes.dictionary || [],
+        positions: positionsRes.dictionary || [],
+    }
+}
+
 export async function getDictionary(tablename: string) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
     let sql = `
         SELECT * FROM ${tablename}
     `
@@ -313,6 +408,19 @@ export async function getDictionary(tablename: string) {
 }
 
 export async function updateDictionary(tablename: string, id: number | null, value: string) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     let sql, params
 
     if (!id) {
@@ -342,6 +450,19 @@ export async function updateDictionary(tablename: string, id: number | null, val
 }
 
 export async function deleteDictionary(tablename: string, id: number) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     let sql = `DELETE FROM ${tablename} WHERE id = ?`;
 
     try {
@@ -374,6 +495,19 @@ export async function getEmployeesByQuery(sql: string) {
 }
 
 export async function updateQueryItem(query: QueryType) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     let sql, params
 
     if (!query.id) {
@@ -446,6 +580,13 @@ export async function updateQueryItem(query: QueryType) {
 }
 
 export async function getQueryItem(id: number) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
     let sql = "SELECT * FROM queries WHERE id = ? "
     let params = [id]
     try {
@@ -484,6 +625,19 @@ export async function getQueryItem(id: number) {
 }
 
 export async function deleteQueryItem(id: number) {
+    const session = await auth()
+    if (!session?.user) {
+        return {
+            error: "Ошибка! Пользователь не авторизован."
+        }
+    }
+
+    if (!(session.user.role === "admin" || session.user.role === "editor")) {
+        return {
+            error: "Ошибка! Недостаточно прав."
+        }
+    }
+
     let sql = "DELETE FROM queries WHERE id = ?"
 
     try {
